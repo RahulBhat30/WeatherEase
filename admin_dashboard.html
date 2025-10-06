@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - WeatherEase</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <img src="src/logo.png.jpeg" alt="Logo" style="height: 60px; vertical-align: middle; margin-right: 15px;">
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Home</a></li>
+      <li><a href="index.html" id="logoutBtn">Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div style="width: 100%;">
+      <h2>Registered Users</h2>
+      <ul id="userList" style="margin-bottom: 20px;"></ul>
+      <button onclick="exportUsersToCSV()" class="search-btn" style="width: auto; margin-right: 10px;">Export Users</button>
+      <div id="adminStats" style="margin-top: 20px;"></div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("logoutBtn").addEventListener("click", function (e) {
+      e.preventDefault();
+      localStorage.removeItem("isAdmin");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

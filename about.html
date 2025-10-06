@@ -1,0 +1,132 @@
+<!-- Updated about.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About - WeatherEase</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">WeatherEase</div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="#" id="settingsBtn">Settings</a></li>
+      <li><a href="#" id="logoutBtn">Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="container" style="flex-direction: column; gap: 20px;">
+    <h2>About WeatherEase</h2>
+    <p>
+      <strong>WeatherEase</strong> is a modern, user-centric weather application built to provide accurate, real-time weather updates and forecasts.
+      With an intuitive interface and smart features, WeatherEase empowers users to plan their day confidently—whether they're at home or on the go.
+    </p>
+    <p>
+      From current weather conditions to a 5-day forecast, WeatherEase is designed with a focus on accessibility, responsiveness, and personalization.
+    </p>
+    <p>
+      <strong>Key Features:</strong><br>
+      - Real-time current weather information<br>
+      - 5-day weather forecast<br>
+      - Light and Dark theme toggle for better visibility<br>
+      - Secure user authentication system<br>
+      - Customizable settings with a preferences modal
+    </p>
+    <p>
+      <strong>Contact & Support:</strong><br>
+      Email: <a href="mailto:support@weatherease.com">support@weatherease.com</a><br>
+      Website: <a href="http://www.weatherease.com" target="_blank">www.weatherease.com</a>
+    </p>
+    <p style="font-size: 0.9em; color: gray;">
+      &copy; 2025 WeatherEase. All rights reserved. Unauthorized reproduction or distribution of this software, or any portion of it, may result in severe civil and criminal penalties.
+    </p>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Settings</h2>
+      <p>Theme:
+        <select id="themeSelect">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </p>
+      <p>Units:
+        <select id="unitSelect">
+          <option value="metric">Celsius</option>
+          <option value="imperial">Fahrenheit</option>
+        </select>
+      </p>
+      <p>Notifications:
+        <input type="checkbox" id="notificationsCheckbox">
+      </p>
+      <button id="saveSettingsBtn">Save</button>
+    </div>
+  </div>
+
+  <script>
+    // Logout logic
+    document.getElementById("logoutBtn").addEventListener("click", function (e) {
+      e.preventDefault();
+      localStorage.removeItem("loggedIn");
+      window.location.href = "index.html";
+    });
+
+    // Modal control
+    const modal = document.getElementById("settingsModal");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const closeBtn = document.querySelector(".modal .close");
+
+    settingsBtn.addEventListener("click", function(e) {
+      e.preventDefault();
+      modal.style.display = "block";
+    });
+
+    closeBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        modal.style.display = "none";
+      }
+    });
+
+    // Load settings
+    document.addEventListener("DOMContentLoaded", function () {
+      const themeSelect = document.getElementById("themeSelect");
+      const unitSelect = document.getElementById("unitSelect");
+      const notificationsCheckbox = document.getElementById("notificationsCheckbox");
+      const saveBtn = document.getElementById("saveSettingsBtn");
+
+      const savedTheme = localStorage.getItem("theme") || "light";
+      const savedUnit = localStorage.getItem("unit") || "metric";
+      const savedNotifications = localStorage.getItem("notifications") === "true";
+
+      document.body.classList.toggle("dark-mode", savedTheme === "dark");
+      themeSelect.value = savedTheme;
+      unitSelect.value = savedUnit;
+      notificationsCheckbox.checked = savedNotifications;
+
+      saveBtn.addEventListener("click", () => {
+        const selectedTheme = themeSelect.value;
+        const selectedUnit = unitSelect.value;
+        const notificationsEnabled = notificationsCheckbox.checked;
+
+        localStorage.setItem("theme", selectedTheme);
+        localStorage.setItem("unit", selectedUnit);
+        localStorage.setItem("notifications", notificationsEnabled);
+
+        document.body.classList.toggle("dark-mode", selectedTheme === "dark");
+
+        modal.style.display = "none";
+        alert("Settings saved!");
+      });
+    });
+  </script>
+</body>
+</html>

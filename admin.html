@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login - WeatherEase</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url('\weathu2\src\blue-sky-clouds-background-design-vector-12015816.jpg') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: rgba(212, 105, 4, 0.9);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+    input[type="text"], input[type="password"] {
+      width:70%;
+      padding: 14px;
+      margin: 10px 0;
+      border: 1px solid #f5acac;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+    button {
+      padding: 14px;
+      width: 70%;
+      background-color: #2e7d32;
+      color: rgb(174, 224, 108);
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    
+
+    .bottom-link {
+      margin-top: 20px;
+    }
+
+    .bottom-link a {
+      text-decoration: none;
+      color: #1976d2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Admin Login</h2>
+    <form id="adminLoginForm">
+      <input type="text" id="adminUsername" placeholder="Admin Username" required>
+      <input type="password" id="adminPassword" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    <div class="bottom-link">
+      <p><a href="index.html">Go back to User Login</a></p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("adminLoginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const username = document.getElementById("adminUsername").value;
+      const password = document.getElementById("adminPassword").value;
+
+      if (username === "admin" && password === "admin123") {
+        localStorage.setItem("isAdmin", "true");
+        window.location.href = "admin_dashboard.html";
+      } else {
+        alert("Invalid admin credentials!");
+      }
+    });
+  </script>
+</body>
+</html>

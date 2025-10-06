@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WeatherEase Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <img src="src/logo.png.jpeg" alt="Logo" style="height: 60px; vertical-align: middle; margin-right: 15px;">
+    </div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="index.html">Login</a></li>
+      <li><a href="#" id="settingsBtn">Settings</a></li>
+      <li><a href="#" id="logoutBtn">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Settings</h2>
+      <p>Theme:
+        <select id="themeSelect">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </p>
+      <p>Units:
+        <select id="unitSelect">
+          <option value="metric">Celsius</option>
+          <option value="imperial">Fahrenheit</option>
+        </select>
+      </p>
+      <p>Notifications:
+        <input type="checkbox" id="notificationsCheckbox" checked>
+      </p>
+      <button id="saveSettingsBtn">Save</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="weather-input">
+      <h3>Enter a City Name</h3>
+      <input class="city-input" type="text" placeholder="Search">
+      <button class="search-btn">Search</button>
+      <div class="separator"></div>
+      <button class="location-btn">Use Current Location</button>
+    </div>
+    <div class="weather-data">
+      <div class="current-weather">
+        <div class="details">
+          <h2>_______ ( ______ )</h2>
+          <h6>Temperature: __°C</h6>
+          <h6>Wind: __ M/S</h6>
+          <h6>Humidity: __%</h6>
+        </div>
+      </div>
+      <div class="days-forecast">
+        <h2>5-Day Forecast</h2>
+        <ul class="weather-cards"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const savedTheme = localStorage.getItem("theme") || "light";
+    document.body.classList.toggle("dark-mode", savedTheme === "dark");
+  </script>
+
+  <script>
+    document.getElementById("logoutBtn").addEventListener("click", function (e) {
+      e.preventDefault();
+      localStorage.removeItem("loggedIn");
+      window.location.href = "index.html";
+    });
+
+    const settingsBtn = document.getElementById("settingsBtn");
+    const modal = document.getElementById("settingsModal");
+    const closeBtn = document.querySelector(".modal .close");
+
+    settingsBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      modal.style.display = "block";
+    });
+
+    closeBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        modal.style.display = "none";
+      }
+    });
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const saveBtn = document.getElementById("saveSettingsBtn");
+      const themeSelect = document.getElementById("themeSelect");
+      const unitSelect = document.getElementById("unitSelect");
+      const notificationsCheckbox = document.getElementById("notificationsCheckbox");
+
+      const savedTheme = localStorage.getItem("theme") || "light";
+      const savedUnit = localStorage.getItem("unit") || "metric";
+      const savedNotifications = localStorage.getItem("notifications") === "true";
+
+      themeSelect.value = savedTheme;
+      unitSelect.value = savedUnit;
+      notificationsCheckbox.checked = savedNotifications;
+
+      saveBtn.addEventListener("click", () => {
+        const selectedTheme = themeSelect.value;
+        const selectedUnit = unitSelect.value;
+        const notificationsEnabled = notificationsCheckbox.checked;
+
+        localStorage.setItem("theme", selectedTheme);
+        localStorage.setItem("unit", selectedUnit);
+        localStorage.setItem("notifications", notificationsEnabled);
+
+        document.body.classList.toggle("dark-mode", selectedTheme === "dark");
+
+        modal.style.display = "none";
+        alert("Settings saved!");
+      });
+    });
+  </script>
+
+  <script>
+    function getLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showWeather, showError);
+      } else {
+        alert("Geolocation is not supported by this browser.");
+      }
+    }
+
+    function showWeather(position) {
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
+
+      const apiKey = 'f00c38e0279b7bc85480c3fe775d518c';
+      const url = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric`;
+
+      fetch(url)
+        .then(response => response.json())
+        .then(data => {
+          const cityName = data.name;
+          const temperature = data.main.temp;
+          const wind = data.wind.speed;
+          const humidity = data.main.humidity;
+
+          document.querySelector('.current-weather h2').textContent = `${cityName} ( ${temperature}°C )`;
+          document.querySelector('.current-weather h6:nth-of-type(1)').textContent = `Temperature: ${temperature}°C`;
+          document.querySelector('.current-weather h6:nth-of-type(2)').textContent = `Wind: ${wind} m/s`;
+          document.querySelector('.current-weather h6:nth-of-type(3)').textContent = `Humidity: ${humidity}%`;
+        })
+        .catch(err => console.log("Error fetching weather data: ", err));
+    }
+
+    function showError(error) {
+      switch(error.code) {
+        case error.PERMISSION_DENIED:
+          alert("User denied the request for Geolocation.");
+          break;
+        case error.POSITION_UNAVAILABLE:
+          alert("Location information is unavailable.");
+          break;
+        case error.TIMEOUT:
+          alert("The request to get user location timed out.");
+          break;
+        case error.UNKNOWN_ERROR:
+          alert("An unknown error occurred.");
+          break;
+      }
+    }
+
+    document.querySelector('.location-btn').addEventListener('click', getLocation);
+  </script>
+
+</body>
+</html>

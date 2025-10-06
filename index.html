@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherEase - Signup & Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #ce47da, #9317db);
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 80px #070707;
+      text-align: center;
+      width: 300px;
+    }
+    h2 {
+      color: green;
+    }
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background-color: green;
+      color: #070707;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: lightgreen;
+    }
+    p {
+      margin-top: 10px;
+    }
+    a {
+      color: green;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script>
+    (function () {
+      emailjs.init("W1XXmHhRKiprxXEli"); // ✅ Your EmailJS public key
+    })();
+  </script>
+
+</head>
+<body>
+  <div class="container">
+    <!-- Sign-Up Form -->
+    <div id="signupForm">
+      <h2>Sign Up</h2>
+      <form>
+        <input type="text" id="signupUsername" placeholder="Username" required />
+        <input type="email" id="signupEmail" placeholder="Email" required />
+        <input type="password" id="signupPassword" placeholder="Password" required />
+        <button type="submit">Sign Up</button>
+      </form>
+      <p>Already have an account? <a href="#" id="showLogin">Login</a></p>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm" class="hidden">
+      <h2>Login</h2>
+      <form>
+        <input type="text" id="loginUsername" placeholder="Username" required />
+        <input type="password" id="loginPassword" placeholder="Password" required />
+        <button type="submit">Login</button>
+      </form>
+      <p>Don't have an account? <a href="#" id="showSignup">Sign Up</a></p>
+    </div>
+
+    <!-- Admin Link -->
+    <p><a href="admin.html" style="color: green; font-weight: bold;">Admin Login</a></p>
+  </div>
+
+  <script>
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+
+    // Show login form
+    document.getElementById("showSignup").addEventListener("click", () => {
+      document.getElementById("loginForm").classList.add("hidden");
+      document.getElementById("signupForm").classList.remove("hidden");
+    });
+
+    // Show signup form
+    document.getElementById("showLogin").addEventListener("click", () => {
+      document.getElementById("signupForm").classList.add("hidden");
+      document.getElementById("loginForm").classList.remove("hidden");
+    });
+
+    // SIGNUP Logic
+    document.querySelector("#signupForm form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const username = document.getElementById("signupUsername").value;
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      if (users.some(u => u.username === username || u.email === email)) {
+        alert("Username or Email already exists!");
+        return;
+      }
+
+      users.push({ username, email, password });
+      localStorage.setItem("users", JSON.stringify(users));
+
+      // ✅ Send email only during SIGNUP
+      emailjs.send("service_uourttt", "template_yumsbfo", {
+        username: username,
+        email: email,
+      });
+
+      alert("✅ Sign Up Successful! Confirmation email sent.");
+      document.getElementById("showLogin").click();
+    });
+
+    // LOGIN Logic
+    document.querySelector("#loginForm form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const username = document.getElementById("loginUsername").value;
+      const password = document.getElementById("loginPassword").value;
+
+      const user = users.find(u => u.username === username && u.password === password);
+      if (user) {
+        localStorage.setItem("loggedIn", "true");
+
+        const notificationsEnabled = localStorage.getItem("notifications") === "true";
+        if (notificationsEnabled) {
+          alert(`✅ Welcome back, ${username}!`);
+
+        }
+
+        // ❌ NO email sending on login anymore
+        window.location.href = "dashboard.html";
+      } else {
+        alert("Invalid Username or Password!");
+      }
+    });
+  </script>
+
+</body>
+</html>
